@@ -129,12 +129,14 @@ export default function index() {
           </View>
 
           {/* <!-- Brand Header --> */}
-          <View className="items-center text-center mb-space-lg">
-            <View className="items-center justify-center w-14 h-14 rounded-2xl bg-[#2e7d5b] text-on-primary shadow-sm mb-space-sm shadow-primary-container/20">
-              <MaterialIcons name="eco" color='#ffffff' size={30} className="text-on-primary" />
+          <View className="items-center mb-6">
+            <View className="items-center justify-center w-14 h-14 rounded-2xl bg-[#2e7d5b] shadow-sm mb-2.5">
+              <MaterialIcons name="eco" color="#ffffff" size={30} />
             </View>
-            <Text className="font-headline-lg text-headline-lg tracking-tight text-primary">NutriGuide</Text>
-            <Text className="font-body-md text-body-md text-on-surface-variant mt-1 max-w-[280px] mx-auto leading-relaxed">
+            <Text className="text-2xl font-bold tracking-tight text-[#096444]">
+              NutriGuide
+            </Text>
+            <Text className="text-sm text-center text-[#3f4943] mt-1 max-w-[280px] leading-5">
               Pantau nutrisi harian yang aman untuk kondisi tubuhmu
             </Text>
           </View>
@@ -144,13 +146,36 @@ export default function index() {
 
             {/* <!-- Segmented Tab Navigation: Masuk vs Daftar Akun --> */}
             <View className="flex-row p-1 bg-surface-container-low rounded-lg mb-space-md">
-              <TouchableOpacity onPress={() => switchAuthMode('login')} className="flex-1 py-2 rounded-md bg-surface-container-lowest shadow-sm">
-                <Text className={`text-center font-headline-sm ${authMode === 'login' ? 'text-primary font-bold' : 'text-on-surface-variant'}`}>
+              <TouchableOpacity
+                onPress={() => setAuthMode('login')}
+                className={`flex-1 py-2.5 rounded-lg ${
+                  authMode === 'login' ? 'bg-white shadow-sm' : ''
+                }`}
+              >
+                <Text
+                  className={`text-center text-sm ${
+                    authMode === 'login'
+                      ? 'text-[#096444] font-bold'
+                      : 'text-[#3f4943] font-medium'
+                  }`}
+                >
                   Masuk
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => switchAuthMode('register')} className="flex-1 py-2 rounded-md">
-                <Text className={`text-center font-headline-sm ${authMode === 'register' ? 'text-primary font-bold' : 'text-on-surface-variant'}`}>
+
+              <TouchableOpacity
+                onPress={() => setAuthMode('register')}
+                className={`flex-1 py-2.5 rounded-lg ${
+                  authMode === 'register' ? 'bg-white shadow-sm' : ''
+                }`}
+              >
+                <Text
+                  className={`text-center text-sm ${
+                    authMode === 'register'
+                      ? 'text-[#096444] font-bold'
+                      : 'text-[#3f4943] font-medium'
+                  }`}
+                >
                   Daftar Akun
                 </Text>
               </TouchableOpacity>
@@ -158,18 +183,22 @@ export default function index() {
 
 
             {/* <!-- Auth Form --> */}
-            <View className="space-y-space-md">
+            <View className="gap-4">
               {/* <!-- Registration Only Field: Nama Lengkap --> */}
               {authMode === 'register' && (
-                <View className="space-y-1 mt-3">
-                  <Text className="font-label-md text-label-md text-on-surface-variant">Nama Lengkap</Text>
-                  <View className="relative flex-row items-center">
-                    <MaterialIcons name="person" size={20} className="absolute left-3 text-outline z-10"/>
-                    <TextInput className="w-full h-12 pl-10 pr-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md text-on-surface" 
-                    placeholder="Contoh: dr. Amanda Pratama" 
-                    placeholderTextColor="#6f7a72"
-										value={fullName}
-                    onChangeText={setFullName}/>
+                <View>
+                  <Text className="text-xs font-semibold text-[#3f4943] mb-1.5">
+                    Nama Lengkap
+                  </Text>
+                  <View className="flex-row items-center h-12 px-3 bg-white border border-[#bec9c1] rounded-xl">
+                    <MaterialIcons name="person" size={20} color="#6f7a72" />
+                    <TextInput
+                      className="flex-1 ml-2.5 text-sm text-[#0b1c30]"
+                      placeholder="Contoh: Budi Santoso"
+                      placeholderTextColor="#6f7a72"
+                      value={fullName}
+                      onChangeText={setFullName}
+                    />
                   </View>
                 </View>
               )}
