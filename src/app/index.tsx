@@ -1,8 +1,25 @@
 import React, {useState} from 'react';
 import { useRouter } from 'expo-router';
-import { View, Text, TouchableOpacity, TextInput, ScrollView, SafeAreaView, Alert} from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, ScrollView, SafeAreaView, Alert, ActivityIndicator} from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { FontAwesome } from '@expo/vector-icons'
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
+} from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { auth, db } from '../../firebaseConfig';
+
+const HEALTH_OPTIONS = [
+  { id: 'diabetes', label: 'Diabetes Melitus', icon: 'bloodtype', color: '#7c4d00' },
+  { id: 'gerd', label: 'Maag & Asam Lambung (GERD)', icon: 'shield', color: '#096444' },
+  { id: 'hypertension', label: 'Hipertensi', icon: 'favorite', color: '#006a61' },
+  { id: 'cholesterol', label: 'Kolesterol', icon: 'monitor-heart', color: '#6f7a72' },
+  { id: 'gluten', label: 'Alergi Gluten', icon: 'grain', color: '#b45309' },
+  { id: 'nut', label: 'Alergi Kacang', icon: 'warning', color: '#ba1a1a' },
+  { id: 'low_salt', label: 'Diet Rendah Garam', icon: 'water-drop', color: '#096444' },
+] as const;
 
 export default function index() {
 
@@ -10,34 +27,84 @@ export default function index() {
 
   //  Switching Tabs
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const switchAuthMode = (mode: 'login' | 'register') => {setAuthMode(mode);};
 
-  const [credential, setCredential] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [showPassword, setShowPassword] = useState<boolean>(false)
-  const [IsRemembered, setIsRemembered] = useState<boolean>(false)
+  const [showPassword, setShowPassword] = useState(false);
+  const [isRemembered, setIsRemembered] = useState(false);
+  const [selectedConditions, setSelectedConditions] = useState<string[]>(['gerd']);
+  const [loading, setLoading] = useState(false);
+
+  const toggleCondition = (id: string) => {
+    setSelectedConditions((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const getFirebaseErrorMessage = (errorCode: string) => {
+    switch (errorCode) {
+      case 'auth/invalid-email':
+        return 'Format alamat email tidak valid.';
+      case 'auth/user-not-found':
+      case 'auth/wrong-password':
+      case 'auth/invalid-credential':
+        return 'Email atau kata sandi salah. Silakan periksa kembali.';
+      case 'auth/email-already-in-use':
+        return 'Email ini sudah terdaftar. Silakan masuk menggunakan akun tersebut.';
+      case 'auth/weak-password':
+        return 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.';
+      case 'auth/too-many-requests':
+        return 'Terlalu banyak percobaan gagal. Coba lagi beberapa saat nanti.';
+      default:
+        return 'Terjadi kesalahan autentikasi. Pastikan koneksi internet aktif.';
+    }
+  };
   
-  const handleAuthSubmit = () => {
-    if (!credential || !password || (authMode === 'register' && !fullName)) {
+  const handleAuthSubmit = async () => {
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail || !password || (authMode === 'register' && !fullName.trim())) {
       return Alert.alert('Peringatan', 'Silakan lengkapi semua bidang yang wajib diisi.');
     }
 
-    const FakeEmail = 'test@gmail.com';
-    const FakePassword = 'password123';
-
-    if (authMode === 'login' && credential === FakeEmail && password !== FakePassword) {
-      return Alert.alert('Error', 'Incorrect password or email. Please try again.');
-    } 
-    else if (authMode === 'login' && credential !== FakeEmail && password === FakePassword) {
-      return Alert.alert('Error', 'Incorrect password or email. Please try again.');
-    }
-    else if (authMode === 'login' && credential !== FakeEmail && password !== FakePassword) {
-      return Alert.alert('Error', 'Incorrect password or email. Please try again.');
+    if (authMode === 'register' && password.length < 8) {
+      return Alert.alert('Peringatan', 'Kata sandi minimal harus 8 karakter.');
     }
 
-    router.replace('/PagesWithNavbar/homepage');
-  }
+    setLoading(true);
+    try {
+      if (authMode === 'login') {
+        await signInWithEmailAndPassword(auth, trimmedEmail, password);
+        router.replace('/PagesWithNavbar/homepage');
+      } else {
+        const userCredential = await createUserWithEmailAndPassword(auth, trimmedEmail, password);
+        await updateProfile(userCredential.user, {
+          displayName: fullName.trim(),
+        });
+
+        // Simpan preferensi kesehatan ke Firestore (non-blocking jika Firestore belum diaktifkan)
+        try {
+          await setDoc(doc(db, 'users', userCredential.user.uid), {
+            fullName: fullName.trim(),
+            email: trimmedEmail,
+            healthConditions: selectedConditions,
+            createdAt: new Date().toISOString(),
+          });
+        } catch (dbError) {
+          console.warn('Profil Firestore dilewati:', dbError);
+        }
+
+        Alert.alert('Berhasil', 'Akun NutriGuide berhasil dibuat!', [
+          { text: 'Lanjutkan', onPress: () => router.replace('/PagesWithNavbar/homepage') },
+        ]);
+      }
+    } catch (error: any) {
+      Alert.alert('Autentikasi Gagal', getFirebaseErrorMessage(error.code));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
 
@@ -110,7 +177,7 @@ export default function index() {
               {/* <!-- Email / No. Handphone --> */}
               <View className="space-y-1">
                 <Text className="font-label-md text-label-md text-on-surface-variant">Email atau No. Handphone</Text>
-                <View className="relative flex items-center">
+                <View className="flex-row items-center">
                   <MaterialIcons name="alternate-email" size={20} className="material-symbols-outlined absolute left-3 text-outline z-10"/>
                   <TextInput className="w-full h-12 pl-10 pr-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md text-on-surface" 
                   placeholder="nama@email.com atau 0812..." 
