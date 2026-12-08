@@ -108,7 +108,7 @@ export default function index() {
 
   return (
 
-    <SafeAreaView className="flex-1 bg-background">
+    <SafeAreaView className="flex-1 bg-[#f8f9ff]">
       <ScrollView 
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }} 
         showsVerticalScrollIndicator={false}>
@@ -142,7 +142,7 @@ export default function index() {
           </View>
 
           {/* <!-- Elevated Auth Module Card (Level 1 Surface) --> */}
-          <View className="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-md shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)]">
+          <View className="bg-white border border-[#bec9c1]/50 rounded-xl p-space-md shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)]">
 
             {/* <!-- Segmented Tab Navigation: Masuk vs Daftar Akun --> */}
             <View className="flex-row p-1 bg-surface-container-low rounded-lg mb-space-md">
@@ -204,37 +204,53 @@ export default function index() {
               )}
 
               {/* <!-- Email / No. Handphone --> */}
-              <View className="space-y-1">
-                <Text className="font-label-md text-label-md text-on-surface-variant">Email atau No. Handphone</Text>
-                <View className="flex-row items-center">
-                  <MaterialIcons name="alternate-email" size={20} className="material-symbols-outlined absolute left-3 text-outline z-10"/>
-                  <TextInput className="w-full h-12 pl-10 pr-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md text-on-surface" 
-                  placeholder="nama@email.com atau 0812..." 
-                  placeholderTextColor="#6f7a72" 
-                  keyboardType='email-address'
-									value={credential}
-                  onChangeText={setCredential}/>
+              <View>
+                <Text className="text-xs font-semibold text-[#3f4943] mb-1.5">
+                  Alamat Email
+                </Text>
+                <View className="flex-row items-center h-12 px-3 bg-white border border-[#bec9c1] rounded-xl">
+                  <MaterialIcons name="alternate-email" size={20} color="#6f7a72" />
+                  <TextInput
+                    className="flex-1 ml-2.5 text-sm text-[#0b1c30]"
+                    placeholder="nama@email.com"
+                    placeholderTextColor="#6f7a72"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    value={email}
+                    onChangeText={setEmail}
+                  />
                 </View>
               </View>
 
               {/* <!-- Kata Sandi --> */}
-              <View className="space-y-1">
-                <View className="flex-row items-center justify-between">
-                  <Text className="font-label-md text-label-md text-on-surface-variant">Kata Sandi</Text>
+              <View>
+                <View className="flex-row items-center justify-between mb-1.5">
+                  <Text className="text-xs font-semibold text-[#3f4943]">
+                    Kata Sandi
+                  </Text>
                   {authMode === 'register' && (
-                    <Text className="text-body-sm font-body-sm text-outline">Min. 8 karakter</Text>
+                    <Text className="text-xs text-[#6f7a72]">Min. 8 karakter</Text>
                   )}
                 </View>
-                <View className="relative flex-row items-center">
-                  <MaterialIcons name="lock" size={20} className="material-symbols-outlined absolute left-3 text-outline z-10"/>
-                  <TextInput className="w-full h-12 pl-10 pr-11 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md text-on-surface" 
-                  placeholder="Masukkan kata sandi" 
-                  placeholderTextColor="#6f7a72" 
-                  secureTextEntry={!showPassword}
-									value={password}
-                  onChangeText={setPassword}/>
-                  <TouchableOpacity className="absolute right-3 p-1 text-outline hover:text-on-surface focus:outline-none" onPress={() => setShowPassword(!showPassword)}>
-                    <MaterialIcons name={showPassword ? "visibility-off" : "visibility"} size={20} className="material-symbols-outlined"/>
+                <View className="flex-row items-center h-12 px-3 bg-white border border-[#bec9c1] rounded-xl">
+                  <MaterialIcons name="lock" size={20} color="#6f7a72" />
+                  <TextInput
+                    className="flex-1 ml-2.5 text-sm text-[#0b1c30]"
+                    placeholder="Masukkan kata sandi"
+                    placeholderTextColor="#6f7a72"
+                    secureTextEntry={!showPassword}
+                    value={password}
+                    onChangeText={setPassword}
+                  />
+                  <TouchableOpacity
+                    className="p-1"
+                    onPress={() => setShowPassword(!showPassword)}
+                  >
+                    <MaterialIcons
+                      name={showPassword ? 'visibility-off' : 'visibility'}
+                      size={20}
+                      color="#6f7a72"
+                    />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -250,79 +266,90 @@ export default function index() {
                     Sistem kami akan memfilter peringatan natrium, indeks glikemik, dan alergen sesuai profil ini.
                   </Text>
                   <View className="flex-row flex-wrap gap-2">
-                    {/* <!-- Diabetes Melitus --> */}
-                    <TouchableOpacity className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface" 
-                    onPress={() => {}}>
-                      <MaterialIcons name="bloodtype" size={14} color="#7c4d00"/>
-                      <Text className="font-label-sm text-label-sm text-on-surface-variant">Diabetes Melitus</Text>
-                    </TouchableOpacity>
-
-                    {/* <!-- Maag & Asam Lambung (GERD) --> */}
-                    <TouchableOpacity className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-primary-container bg-primary-fixed/30" 
-                    onPress={() => {}}>
-                      <MaterialIcons name="shield" size={14} color="#096444"/>
-                      <Text className="font-label-sm text-label-sm text-on-primary-fixed-variant font-semibold">Maag & Asam Lambung (GERD)</Text>
-                    </TouchableOpacity>
-
-                    {/* <!-- Hipertensi --> */}
-                    <TouchableOpacity className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface" 
-                    onPress={() => {}}>
-                      <MaterialIcons name="favorite" size={14} color="#006a61"/>
-                      <Text className="font-label-sm text-label-sm text-on-surface-variant">Hipertensi</Text>
-                    </TouchableOpacity>
-
-                    {/* <!-- Kolesterol --> */}
-                    <TouchableOpacity className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface" 
-                    onPress={() => {}}>
-                      <MaterialIcons name="monitor-heart" size={14} color="#6f7a72"/>
-                      <Text className="font-label-sm text-label-sm text-on-surface-variant">Kolesterol</Text>
-                    </TouchableOpacity>
-
-                    {/* <!-- Alergi Gluten --> */}
-                    <TouchableOpacity className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface" 
-                    onPress={() => {}}>
-                      <MaterialIcons name="grain" size={14} color="#ffb95f"/>
-                      <Text className="font-label-sm text-label-sm text-on-surface-variant">Alergi Gluten</Text>
-                    </TouchableOpacity>
-
-                    {/* <!-- Alergi Kacang --> */}
-                    <TouchableOpacity className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface" 
-                    onPress={() => {}}>
-                      <MaterialIcons name="warning" size={14} color="#ba1a1a"/>
-                      <Text className="font-label-sm text-label-sm text-on-surface-variant">Alergi Kacang</Text>
-                    </TouchableOpacity>
-
-                    {/* <!-- Diet Rendah Garam --> */}
-                    <TouchableOpacity className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface" 
-                    onPress={() => {}}>
-                      <MaterialIcons name="water-drop" size={14} color="#096444"/>
-                      <Text className="font-label-sm text-label-sm text-on-surface-variant">Diet Rendah Garam</Text>
-                    </TouchableOpacity>
+                    {/* <!-- Health Conditions --> */}
+                    {HEALTH_OPTIONS.map((item) => {
+                      const isSelected = selectedConditions.includes(item.id);
+                      return (
+                        <TouchableOpacity
+                          key={item.id}
+                          onPress={() => toggleCondition(item.id)}
+                          className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border ${
+                            isSelected
+                              ? 'border-[#2e7d5b] bg-[#a4f3ca]/40'
+                              : 'border-[#bec9c1] bg-[#f8f9ff]'
+                          }`}
+                        >
+                          <MaterialIcons
+                            name={item.icon}
+                            size={14}
+                            color={isSelected ? '#096444' : item.color}
+                          />
+                          <Text
+                            className={`text-xs ${
+                              isSelected
+                                ? 'text-[#005236] font-semibold'
+                                : 'text-[#3f4943]'
+                            }`}
+                          >
+                            {item.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
                   </View>
                 </View>
               )}
 
               {/* <!-- Remember Me Checkbox & Forgot Password Link --> */}
               {authMode === 'login' && (
-                <View className="flex-row items-center justify-between pt-2"> 
-                  <TouchableOpacity className="flex-row items-center gap-2" 
-                  onPress={() => setIsRemembered(!IsRemembered)}>
-                    <MaterialIcons name={IsRemembered ? "check-box" : "check-box-outline-blank"} size={20} color={IsRemembered ? "#096444" : "#6f7a72"}/>
-                    <Text className="font-body-sm text-body-sm text-on-surface-variant">Ingat Saya</Text>
+                <View className="flex-row items-center justify-between pt-1">
+                  <TouchableOpacity
+                    className="flex-row items-center gap-2"
+                    onPress={() => setIsRemembered(!isRemembered)}
+                  >
+                    <MaterialIcons
+                      name={isRemembered ? 'check-box' : 'check-box-outline-blank'}
+                      size={20}
+                      color={isRemembered ? '#096444' : '#6f7a72'}
+                    />
+                    <Text className="text-xs text-[#3f4943]">Ingat Saya</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity>
-                    <Text className="font-body-sm text-body-sm text-primary font-medium">Lupa Kata Sandi?</Text>
+
+                  <TouchableOpacity
+                    onPress={() =>
+                      Alert.alert(
+                        'Reset Kata Sandi',
+                        'Masukkan email Anda terlebih dahulu untuk mengirim tautan pemulihan.'
+                      )
+                    }
+                  >
+                    <Text className="text-xs text-[#096444] font-semibold">
+                      Lupa Kata Sandi?
+                    </Text>
                   </TouchableOpacity>
                 </View>
               )}
 
               {/* <!-- Primary Call to Action Button --> */}
-              <TouchableOpacity className="w-full h-12 bg-[#2e7d5b] rounded-lg shadow-sm flex-row items-center justify-center gap-2 mt-2"
-              onPress={handleAuthSubmit}>
-                <Text className="font-headline-sm text-headline-sm text-white font-semibold">
-                  {authMode === 'login' ? 'Masuk ke NutriGuide' : 'Daftar Sekarang & Personalisasi'}
-                  </Text>
-                <MaterialIcons name="arrow-forward" size={20} color='#ffffff'/>
+              <TouchableOpacity
+                disabled={loading}
+                onPress={handleAuthSubmit}
+                className={`w-full h-12 rounded-xl shadow-sm flex-row items-center justify-center gap-2 mt-1 ${
+                  loading ? 'bg-[#2e7d5b]/70' : 'bg-[#2e7d5b]'
+                }`}
+              >
+                {loading ? (
+                  <ActivityIndicator color="#ffffff" />
+                ) : (
+                  <>
+                    <Text className="text-base text-white font-semibold">
+                      {authMode === 'login'
+                        ? 'Masuk ke NutriGuide'
+                        : 'Daftar Sekarang & Personalisasi'}
+                    </Text>
+                    <MaterialIcons name="arrow-forward" size={20} color="#ffffff" />
+                  </>
+                )}
               </TouchableOpacity>
             </View>
 
